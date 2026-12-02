@@ -114,6 +114,38 @@ h1 .name{background:linear-gradient(90deg,var(--accent),var(--text) 70%);-webkit
   html{scroll-behavior:auto}
 }
 @media (max-width:600px){.nav nav a.hide-sm{display:none}}
+/* ---------- Ask Saad chat ---------- */
+button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer}
+.chat-fab{position:fixed;right:20px;bottom:20px;z-index:40;padding:12px 18px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 10px 24px -10px rgba(0,0,0,.5);transition:transform .2s ease}
+.chat-fab:hover{transform:translateY(-2px)}
+.chat-panel{padding:0;position:fixed;right:20px;bottom:76px;z-index:40;width:min(390px,calc(100vw - 32px));height:min(560px,calc(100dvh - 110px));display:flex;flex-direction:column;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);overflow:hidden;animation:chatIn .22s cubic-bezier(.2,.7,.2,1)}
+.chat-panel[hidden]{display:none}
+@keyframes chatIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.chat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat-head strong{font-size:15px}
+.chat-head span{flex:1;color:var(--muted);font-size:12.5px}
+.chat-head button{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}
+.chat-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.chat-intro p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.chat-sugg{display:flex;flex-wrap:wrap;gap:6px}
+.chat-sugg button{font:inherit;font-size:13px;background:var(--chip);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chat-sugg button:hover{border-color:var(--accent)}
+.chat-msg{display:flex;flex-direction:column;gap:6px;max-width:92%}
+.chat-msg.user{align-self:flex-end}
+.chat-bubble{padding:9px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.55;background:var(--chip)}
+.chat-msg.assistant .chat-bubble{background:transparent;border:1px solid var(--line)}
+.chat-bubble.err{color:#e0564d;border-color:#e0564d}
+.chat-bubble.thinking{color:var(--muted)}
+.chat-sources{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:5px}
+.chat-sources li{font-size:12px;color:var(--muted);background:var(--chip);border-radius:999px;padding:2px 9px}
+.chat-sources b{color:var(--accent)}
+#chat-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#chat-input{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+#chat-form button{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:0 16px;cursor:pointer}
+#chat-form button:disabled,#chat-input:disabled{opacity:.55;cursor:not-allowed}
+.chat-note{margin:0;padding:0 14px 10px;font-size:11.5px;color:var(--muted)}
+.chat-fab:focus-visible,.chat-panel button:focus-visible,#chat-input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:600px){.chat-fab{right:16px;bottom:16px}.chat-panel{right:16px;left:16px;width:auto;bottom:72px}}
 </style>
 </head>
 <body>
@@ -139,6 +171,7 @@ h1 .name{background:linear-gradient(90deg,var(--accent),var(--text) 70%);-webkit
   <p class="lead intro" style="--i:1">Full-stack developer with over two years at DeshIT-BD, building multi-role ERP, CRM and HR platforms with NestJS, Next.js and Flutter, plus Laravel, Python/Django and Shopify integrations. Based in Dhaka, Bangladesh.</p>
   <div class="btns intro" style="--i:2">
     <a class="btn primary" href="#projects">See my work</a>
+    <button class="btn" id="open-chat" type="button">Ask my AI</button>
     <a class="btn" href="MD%20Saad%20Bin%20Sayed_CV.pdf" download>Download CV</a>
     <a class="btn" href="https://github.com/saad125862" target="_blank" rel="noopener">GitHub</a>
     <a class="btn" href="https://www.linkedin.com/in/md-saad-bin-sayed-758703384/" target="_blank" rel="noopener">LinkedIn</a>
@@ -154,6 +187,19 @@ h1 .name{background:linear-gradient(90deg,var(--accent),var(--text) 70%);-webkit
 <section id="projects" class="wrap">
   <h2>Selected projects</h2>
   <div class="grid">
+
+    <article class="card">
+      <h3>Ask Saad (RAG chat)</h3>
+      <div class="when">Dec 2026</div>
+      <p>The chat on this page: an assistant that answers questions about my projects and experience from my own notes, shows its sources and says so when it doesn't know. Try it with the "Ask my AI" button.</p>
+      <ul>
+        <li>Retrieval-augmented generation: notes split by heading, embedded into PostgreSQL with pgvector, top matches fed to the model with a relevance threshold</li>
+        <li>Answers only from the sources, with citations; refuses off-topic requests and prompt injection; a note lists what I have not done</li>
+        <li>Per-IP and daily call limits, idempotent re-indexing, a retrieval eval (19 of 20 questions pass) and unit tests</li>
+      </ul>
+      <div class="chips"><span class="chip">Next.js</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">pgvector</span><span class="chip">Gemini API</span><span class="chip">Neon</span><span class="chip">Vercel</span><span class="chip">Vitest</span></div>
+      <div class="actions" data-project="asksaad"><a data-kind="web">Web</a><a data-kind="code">Code</a></div>
+    </article>
 
     <article class="card">
       <h3>EventPass</h3>
@@ -337,6 +383,17 @@ h1 .name{background:linear-gradient(90deg,var(--accent),var(--text) 70%);-webkit
 
 <footer><div class="wrap">&copy; <span id="yr">2026</span> Md Saad Bin Sayed · Dhaka, Bangladesh</div></footer>
 
+<button id="chat-fab" class="chat-fab" type="button" aria-haspopup="dialog" aria-controls="chat-panel" aria-expanded="false">Ask Saad</button>
+<section id="chat-panel" class="chat-panel" role="dialog" aria-label="Ask Saad, an AI assistant" hidden>
+  <div class="chat-head"><strong>Ask Saad</strong><span>AI answers from Saad's own notes</span><button id="chat-close" type="button" aria-label="Close chat">&times;</button></div>
+  <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+  <form id="chat-form" autocomplete="off">
+    <input id="chat-input" maxlength="500" placeholder="Ask about Saad's work…" aria-label="Your question">
+    <button type="submit">Ask</button>
+  </form>
+  <p class="chat-note">AI can make mistakes. It answers only from Saad's notes and shows its sources.</p>
+</section>
+
 <script>
 (function(){
   var root=document.documentElement,btn=document.getElementById('theme');
@@ -350,6 +407,7 @@ h1 .name{background:linear-gradient(90deg,var(--accent),var(--text) 70%);-webkit
   /* Fill in the links below. Leave '' for any that don't exist yet: that button shows as disabled. */
   var REL='https://github.com/saad125862/portfolio/releases/download/v1.0.0/';
   var LINKS={
+    asksaad:{web:'https://ask-saad-rag.vercel.app',code:'https://github.com/saad125862/ask-saad-rag'},
     eventpass:{web:'https://eventpass-36j5.onrender.com',app:'https://github.com/saad125862/eventpass/releases/latest/download/EventPass.apk',code:'https://github.com/saad125862/eventpass'},
     shopsync:{web:'https://shopsync-sooty.vercel.app',app:'https://github.com/saad125862/shopsync/releases/latest/download/ShopSync.apk',code:'https://github.com/saad125862/shopsync'},
     commercepilot:{web:'https://commercepilot-swart.vercel.app',app:'',code:''},
@@ -399,6 +457,90 @@ h1 .name{background:linear-gradient(90deg,var(--accent),var(--text) 70%);-webkit
   function prog(){var h=document.documentElement;bar.style.transform='scaleX('+(h.scrollTop/(h.scrollHeight-h.clientHeight||1))+')';}
   addEventListener('scroll',prog,{passive:true});prog();
   document.getElementById('yr').textContent=new Date().getFullYear();
+})();
+</script>
+<script>
+/* Ask Saad chat widget: talks to the RAG service and streams the answer. Text is inserted with textContent only. */
+(function(){
+  var API='https://ask-saad-rag.vercel.app/api/chat';
+  var fab=document.getElementById('chat-fab'),panel=document.getElementById('chat-panel'),log=document.getElementById('chat-log'),
+      form=document.getElementById('chat-form'),input=document.getElementById('chat-input'),
+      closeBtn=document.getElementById('chat-close'),heroBtn=document.getElementById('open-chat'),
+      sendBtn=form.querySelector('button');
+  var history=[],busy=false;
+  var SUGGEST=['What is Saad’s strongest project?','How does Saad use Claude Code?','Is Saad available to start now?','What has Saad not worked with yet?'];
+
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function scroll(){log.scrollTop=log.scrollHeight;}
+  function setBusy(b){busy=b;input.disabled=b;sendBtn.disabled=b;}
+  function intro(){
+    var box=el('div','chat-intro');
+    box.appendChild(el('p',null,'Ask about Saad’s projects, skills, workflow or availability. Answers come only from his own notes, with sources.'));
+    var s=el('div','chat-sugg');
+    SUGGEST.forEach(function(q){var b=el('button',null,q);b.type='button';b.addEventListener('click',function(){send(q);});s.appendChild(b);});
+    box.appendChild(s);log.appendChild(box);
+  }
+  function open(){panel.hidden=false;fab.setAttribute('aria-expanded','true');if(!log.children.length)intro();input.focus();}
+  function close(){panel.hidden=true;fab.setAttribute('aria-expanded','false');fab.focus();}
+  function addMsg(role,text){var m=el('div','chat-msg '+role),b=el('div','chat-bubble',text);m.appendChild(b);log.appendChild(m);scroll();return b;}
+  function showSources(bubble,src){
+    if(!src||!src.length)return;
+    var ul=el('ul','chat-sources');
+    src.forEach(function(s){var li=el('li');var n=el('b',null,s.n+' ');li.appendChild(n);li.appendChild(document.createTextNode(s.title));ul.appendChild(li);});
+    bubble.parentNode.appendChild(ul);scroll();
+  }
+  function send(q){
+    q=(q||'').trim();if(!q||busy)return;
+    setBusy(true);
+    var intr=log.querySelector('.chat-intro');if(intr)intr.remove();
+    addMsg('user',q);
+    var out=addMsg('assistant','…');out.classList.add('thinking');
+    history.push({role:'user',content:q});
+    var answer='',sources=[];
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-6)})})
+    .then(function(res){
+      if(!res.ok||!res.body){
+        return res.json().catch(function(){return null;}).then(function(j){throw new Error((j&&j.error)||'Something went wrong. Please try again.');});
+      }
+      var reader=res.body.getReader(),dec=new TextDecoder(),buf='';
+      function pump(){
+        return reader.read().then(function(r){
+          if(r.done)return;
+          buf+=dec.decode(r.value,{stream:true});
+          var parts=buf.split('\n\n');buf=parts.pop();
+          parts.forEach(function(block){
+            var ev='',data='';
+            block.split('\n').forEach(function(l){
+              if(l.indexOf('event:')===0)ev=l.slice(6).trim();
+              else if(l.indexOf('data:')===0)data+=l.slice(5).trim();
+            });
+            if(!data)return;
+            var v;try{v=JSON.parse(data);}catch(e){return;}
+            if(ev==='sources')sources=v;
+            else if(ev==='token'){answer+=v;out.classList.remove('thinking');out.textContent=answer;scroll();}
+            else if(ev==='error')throw new Error(v);
+          });
+          return pump();
+        });
+      }
+      return pump();
+    })
+    .then(function(){
+      if(answer){history.push({role:'assistant',content:answer});showSources(out,sources);}
+      else{out.classList.remove('thinking');out.classList.add('err');out.textContent='No answer came back. Please try again.';history.pop();}
+    })
+    .catch(function(e){
+      out.classList.remove('thinking');out.classList.add('err');
+      out.textContent=answer||(e&&e.message)||'Something went wrong. Please try again.';
+      history.pop();
+    })
+    .then(function(){setBusy(false);input.focus();scroll();});
+  }
+  fab.addEventListener('click',function(){panel.hidden?open():close();});
+  closeBtn.addEventListener('click',close);
+  if(heroBtn)heroBtn.addEventListener('click',open);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)close();});
+  form.addEventListener('submit',function(e){e.preventDefault();var q=input.value;input.value='';send(q);});
 })();
 </script>
 </body>
