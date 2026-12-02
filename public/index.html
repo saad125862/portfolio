@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Md Saad Bin Sayed | Full-Stack Developer</title>
+<link rel="preconnect" href="https://ask-saad-rag.vercel.app" crossorigin>
+<link rel="dns-prefetch" href="https://ask-saad-rag.vercel.app">
 <meta name="description" content="Full-stack developer building ERP, CRM, HR and Shopify platforms with NestJS, Django, Next.js, React Native and Flutter. Based in Dhaka, Bangladesh.">
 <style>
 :root{
@@ -149,6 +151,8 @@ button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;curs
 #chat-input{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 #chat-form button{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:0 16px;cursor:pointer}
 #chat-form button:disabled,#chat-input:disabled{opacity:.55;cursor:not-allowed}
+.chat-actions{display:flex;flex-wrap:wrap;gap:8px}
+a.chat-retry{text-decoration:none;display:inline-block}
 .chat-retry{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;background:var(--chip);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;cursor:pointer}
 .chat-note{margin:0;padding:0 14px 10px;font-size:11.5px;color:var(--muted)}
 .chat-fab:focus-visible,.chat-panel button:focus-visible,#chat-input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -503,15 +507,27 @@ button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;curs
     src.forEach(function(s){var li=el('li');var n=el('b',null,s.n+' ');li.appendChild(n);li.appendChild(document.createTextNode(s.title));ul.appendChild(li);});
     bubble.parentNode.appendChild(ul);scroll();
   }
-  /* One automatic retry if the network drops or nothing answers within 25 seconds (the timer stops once the reply starts). */
-  var TIMEOUT=window.__chatTimeout||25000;
-  function request(body){
+  /* Up to 3 attempts, 30 s each (the timer stops once the reply starts). The body is sent as text/plain, a "simple"
+     cross-site request, so the browser skips the extra CORS preflight round trip; the server reads it as JSON anyway. */
+  var TIMEOUT=window.__chatTimeout||30000,FULL='https://ask-saad-rag.vercel.app';
+  function request(body,onSlow){
+    var tries=0;
     function once(){
-      var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},TIMEOUT);
-      return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:body,signal:ctl.signal})
-        .then(function(res){clearTimeout(t);return res;},function(err){clearTimeout(t);throw err;});
+      tries++;
+      var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},TIMEOUT),slow=setTimeout(function(){if(onSlow)onSlow();},7000);
+      function stop(){clearTimeout(t);clearTimeout(slow);}
+      /* Attempt 1 and 3 use this site's own /api/chat (forwarded by Vercel), attempt 2 calls the chat server directly. */
+      var url=(tries%2===1)?'/api/chat':API;
+      return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:body,signal:ctl.signal})
+        .then(function(res){stop();return res;},function(err){stop();throw err;});
     }
-    return once().catch(function(){return new Promise(function(r){setTimeout(r,800);}).then(once);});
+    function attempt(){
+      return once().catch(function(err){
+        if(tries<3)return new Promise(function(r){setTimeout(r,800);}).then(attempt);
+        throw err;
+      });
+    }
+    return attempt();
   }
   function isNetworkError(e){return e&&(e.name==='AbortError'||e.name==='TypeError');}
   function send(q){
@@ -522,7 +538,7 @@ button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;curs
     var out=addMsg('assistant','Thinking…');out.classList.add('thinking');
     history.push({role:'user',content:q});
     var answer='',sources=[];
-    request(JSON.stringify({messages:history.slice(-6)}))
+    request(JSON.stringify({messages:history.slice(-6)}),function(){if(!answer)out.textContent='Still connecting… your connection may be slow.';})
     .then(function(res){
       if(!res.ok||!res.body){
         return res.json().catch(function(){return null;}).then(function(j){throw new Error((j&&j.error)||'Something went wrong. Please try again.');});
@@ -559,8 +575,10 @@ button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;curs
       if(!answer&&isNetworkError(e)){
         out.textContent='Couldn’t reach the assistant. Please check your connection and try again.';
         var again=el('button','chat-retry','Try again');again.type='button';
-        again.addEventListener('click',function(){again.remove();send(q);});
-        out.parentNode.appendChild(again);
+        again.addEventListener('click',function(){again.remove();full.remove();send(q);});
+        var full=el('a','chat-retry','Open full chat');full.href=FULL;full.target='_blank';full.rel='noopener';
+        var row=el('div','chat-actions');row.appendChild(again);row.appendChild(full);
+        out.parentNode.appendChild(row);
       }else{
         out.textContent=answer||(e&&e.message)||'Something went wrong. Please try again.';
       }

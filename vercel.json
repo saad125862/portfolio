@@ -1,4 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/chat", "destination": "https://ask-saad-rag.vercel.app/api/chat" }
+  ]
 }
