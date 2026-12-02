@@ -143,6 +143,7 @@ button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;curs
 #chat-input{flex:1;min-width:0;font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 #chat-form button{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:0 16px;cursor:pointer}
 #chat-form button:disabled,#chat-input:disabled{opacity:.55;cursor:not-allowed}
+.chat-retry{align-self:flex-start;font:inherit;font-size:13px;font-weight:600;background:var(--chip);color:var(--text);border:1px solid var(--accent);border-radius:999px;padding:4px 12px;cursor:pointer}
 .chat-note{margin:0;padding:0 14px 10px;font-size:11.5px;color:var(--muted)}
 .chat-fab:focus-visible,.chat-panel button:focus-visible,#chat-input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:600px){.chat-fab{right:16px;bottom:16px}.chat-panel{right:16px;left:16px;width:auto;bottom:72px}}
@@ -489,15 +490,26 @@ button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;curs
     src.forEach(function(s){var li=el('li');var n=el('b',null,s.n+' ');li.appendChild(n);li.appendChild(document.createTextNode(s.title));ul.appendChild(li);});
     bubble.parentNode.appendChild(ul);scroll();
   }
+  /* One automatic retry if the network drops or nothing answers within 25 seconds (the timer stops once the reply starts). */
+  var TIMEOUT=window.__chatTimeout||25000;
+  function request(body){
+    function once(){
+      var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},TIMEOUT);
+      return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:body,signal:ctl.signal})
+        .then(function(res){clearTimeout(t);return res;},function(err){clearTimeout(t);throw err;});
+    }
+    return once().catch(function(){return new Promise(function(r){setTimeout(r,800);}).then(once);});
+  }
+  function isNetworkError(e){return e&&(e.name==='AbortError'||e.name==='TypeError');}
   function send(q){
     q=(q||'').trim();if(!q||busy)return;
     setBusy(true);
     var intr=log.querySelector('.chat-intro');if(intr)intr.remove();
     addMsg('user',q);
-    var out=addMsg('assistant','…');out.classList.add('thinking');
+    var out=addMsg('assistant','Thinking…');out.classList.add('thinking');
     history.push({role:'user',content:q});
     var answer='',sources=[];
-    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-6)})})
+    request(JSON.stringify({messages:history.slice(-6)}))
     .then(function(res){
       if(!res.ok||!res.body){
         return res.json().catch(function(){return null;}).then(function(j){throw new Error((j&&j.error)||'Something went wrong. Please try again.');});
@@ -531,7 +543,14 @@ button.btn{font-family:inherit;font-size:15px;font-weight:600;color:inherit;curs
     })
     .catch(function(e){
       out.classList.remove('thinking');out.classList.add('err');
-      out.textContent=answer||(e&&e.message)||'Something went wrong. Please try again.';
+      if(!answer&&isNetworkError(e)){
+        out.textContent='Couldn’t reach the assistant. Please check your connection and try again.';
+        var again=el('button','chat-retry','Try again');again.type='button';
+        again.addEventListener('click',function(){again.remove();send(q);});
+        out.parentNode.appendChild(again);
+      }else{
+        out.textContent=answer||(e&&e.message)||'Something went wrong. Please try again.';
+      }
       history.pop();
     })
     .then(function(){setBusy(false);input.focus();scroll();});
